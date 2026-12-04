@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07152f">
+  <title>Alpha Hub</title>
+  <style>
+    :root {
+      --bg:#07152f; --panel:#102447; --panel2:#142d55; --text:#edf4ff;
+      --muted:#a9bbd6; --line:#29456e; --accent:#55a7ff; --accent2:#7c6cff;
+      --danger:#ff6b78; --shadow:0 12px 35px rgba(0,0,0,.22);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at top,#173967 0%,var(--bg) 52%);
+      color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+    body.light{--bg:#eef4ff;--panel:#fff;--panel2:#f5f8ff;--text:#14233d;--muted:#5d6d86;--line:#d5dfef;--accent:#176bd1;--accent2:#6655d9;--shadow:0 10px 28px rgba(28,54,92,.10);background:var(--bg)}
+    a{color:var(--accent)}
+    .wrap{width:min(1100px,92%);margin:auto}
+    header{padding:34px 0 22px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:13px}
+    .logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:25px;font-weight:bold;color:white}
+    h1{font-size:clamp(27px,4vw,38px);margin:0;letter-spacing:-1px}
+    .tag{color:var(--muted);margin:6px 0 0}
+    .clock{color:var(--muted);font-size:14px;margin-top:20px}
+    button,input,textarea{font:inherit}
+    button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;transition:.18s}
+    button:hover{border-color:var(--accent);transform:translateY(-1px)}
+    button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;border:0;font-weight:700}
+    button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .searchbox{margin:18px 0 26px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .searchrow{display:flex;gap:10px}
+    input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px;outline:none}
+    input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(85,167,255,.13)}
+    .searchrow input{font-size:16px}
+    .hint{color:var(--muted);font-size:13px;margin:10px 2px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 28px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow);min-width:0}
+    .panel h2{font-size:20px;margin:0 0 15px}
+    .panel p{color:var(--muted);line-height:1.55}
+    .full{grid-column:1/-1}
+    .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .row input{flex:1 1 180px;min-width:0}
+    textarea{min-height:145px;resize:vertical;line-height:1.55}
+    .status{font-size:13px;color:#78d6a5;margin-left:4px}
+    .saved{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;margin-top:9px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+    .saved a{text-decoration:none;overflow-wrap:anywhere;font-weight:600}
+    .delete{padding:7px 10px;color:var(--danger);flex:none}
+    .pdf-frame{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:white;margin-top:14px;display:none}
+    .gamebox{text-align:center;background:linear-gradient(145deg,rgba(85,167,255,.12),rgba(124,108,255,.12));padding:16px;border-radius:13px}
+    .scoreline{font-size:17px;color:var(--muted)}
+    #tapButton{font-size:19px;padding:18px 32px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;border:0;font-weight:bold}
+    footer{text-align:center;color:var(--muted);padding:12px 0 32px;font-size:14px}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.searchrow{flex-direction:column}.searchrow button{width:100%}.pdf-frame{height:400px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">α</div>
+        <div><h1>Alpha Hub</h1><p class="tag">Search · Study · Save · Play</p></div>
+      </div>
+      <button onclick="toggleTheme()" aria-label="Change theme">🌙 / ☀️ Theme</button>
+    </div>
+    <div class="clock" id="clock"></div>
+  </header>
+
+  <main class="wrap">
+    <section class="searchbox">
+      <form class="searchrow" onsubmit="searchWeb(event)">
+        <input id="searchInput" type="search" placeholder="Search anything on the web..." aria-label="Search the web">
+        <button class="primary" type="submit">🔎 Search Google</button>
+      </form>
+      <p class="hint">Search opens results in Google in a new tab.</p>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>📝 Study Notes</h2>
+        <textarea id="studyNotes" placeholder="Write your study notes here..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" onclick="saveNotes()">Save notes</button>
+          <button onclick="loadNotes()">Load saved notes</button>
+          <span id="notesStatus" class="status" aria-live="polite"></span>
+        </div>
+        <p>Notes are saved in this browser on this device.</p>
+      </section>
+
+      <section class="panel">
+        <h2>🔖 Favourite Websites</h2>
+        <div class="row">
+          <input id="siteName" placeholder="Website name">
+          <input id="siteUrl" placeholder="Website address (https://...)">
+          <button class="primary" onclick="addSite()">＋ Save</button>
+        </div>
+        <p>Your saved list stays in this browser on this device.</p>
+        <div id="savedList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>📚 Read a PDF Book</h2>
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="openPDF(event)">
+        <p id="pdfStatus">Choose a PDF file from your device to read it here.</p>
+        <iframe id="pdfViewer" class="pdf-frame" title="PDF reader"></iframe>
+      </section>
+
+      <section class="panel">
+        <h2>🎮 Quick Tap Challenge</h2>
+        <div class="gamebox">
+          <p>Press Start, then tap as many times as you can in 10 seconds!</p>
+          <p class="scoreline">Time: <b id="time">10</b> seconds &nbsp; | &nbsp; Score: <b id="score">0</b></p>
+          <button id="tapButton" onclick="tap()" disabled>Tap me!</button>
+          <p><button class="primary" onclick="startGame()">Start game</button></p>
+          <p id="gameMessage" aria-live="polite">Ready when you are!</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Made with ❤️ by Admin Akash · Alpha Hub</footer>
+
+  <script>
+    function updateClock(){
+      const d = new Date();
+      document.getElementById('clock').textContent =
+        '🕒 ' + d.toLocaleTimeString() + '  ·  📅 ' + d.toLocaleDateString();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function searchWeb(event){
+      event.preventDefault();
+      const query = document.getElementById('searchInput').value.trim();
+      if(!query){document.getElementById('searchInput').focus();return;}
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank', 'noopener');
+    }
+
+    function getSites(){
+      try { return JSON.parse(localStorage.getItem('alphaHubSites') || '[]'); }
+      catch(error) { return []; }
+    }
+    function renderSites(){
+      const box = document.getElementById('savedList');
+      box.replaceChildren();
+      const sites = getSites();
+      if(!sites.length){
+        const empty = document.createElement('p');
+        empty.textContent = 'No saved websites yet. Add one above.';
+        box.append(empty);
+        return;
+      }
+      sites.forEach((site, index) => {
+        const row = document.createElement('div');
+        row.className = 'saved';
+        const link = document.createElement('a');
+        link.href = site.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.textContent = '🌐 ' + site.name;
+        const del = document.createElement('button');
+        del.className = 'delete'; del.textContent = 'Delete';
+        del.onclick = () => {
+          const updated = getSites();
+          updated.splice(index, 1);
+          localStorage.setItem('alphaHubSites', JSON.stringify(updated));
+          renderSites();
+        };
+        row.append(link, del); box.append(row);
+      });
+    }
+    function addSite(){
+      const name = document.getElementById('siteName').value.trim();
+      let url = document.getElementById('siteUrl').value.trim();
+      if(!name || !url){alert('Please enter both a website name and address.');return;}
+      if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      try {
+        const parsed = new URL(url);
+        if(!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+        url = parsed.href;
+      } catch(error) { alert('Please enter a valid website address.');return; }
+      const sites = getSites();
+      sites.push({name, url});
+      localStorage.setItem('alphaHubSites', JSON.stringify(sites));
+      document.getElementById('siteName').value = '';
+      document.getElementById('siteUrl').value = '';
+      renderSites();
+    }
+    renderSites();
+
+    function saveNotes(){
+      localStorage.setItem('alphaHubStudyNotes', document.getElementById('studyNotes').value);
+      document.getElementById('notesStatus').textContent = 'Saved on this device.';
+    }
+    function loadNotes(){
+      document.getElementById('studyNotes').value = localStorage.getItem('alphaHubStudyNotes') || '';
+      document.getElementById('notesStatus').textContent = 'Loaded.';
+    }
+
+    let currentPdfUrl = null;
+    function openPDF(event){
+      const file = event.target.files && event.target.files[0];
+      const status = document.getElementById('pdfStatus');
+      const viewer = document.getElementById('pdfViewer');
+      if(!file) return;
+      if(file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){
+        status.textContent = 'Please choose a PDF file.';
+        viewer.style.display = 'none';
+        return;
+      }
+      if(currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
+      currentPdfUrl = URL.createObjectURL(file);
+      viewer.src = currentPdfUrl;
+      viewer.style.display = 'block';
+      status.textContent = 'Reading: ' + file.name;
+    }
+
+    let score = 0, timeLeft = 10, timer = null;
+    function startGame(){
+      clearInterval(timer);
+      score = 0; timeLeft = 10;
+      document.getElementById('score').textContent = score;
+      document.getElementById('time').textContent = timeLeft;
+      document.getElementById('gameMessage').textContent = 'Go! Tap quickly!';
+      document.getElementById('tapButton').disabled = false;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time').textContent = timeLeft;
+        if(timeLeft <= 0){
+          clearInterval(timer);
+          document.getElementById('tapButton').disabled = true;
+          document.getElementById('gameMessage').textContent = 'Time is up! Your score: ' + score + '. Play again?';
+        }
+      }, 1000);
+    }
+    function tap(){
+      if(timeLeft > 0){
+        score++;
+        document.getElementById('score').textContent = score;
+      }
+    }
+    function toggleTheme(){document.body.classList.toggle('light');}
+  </script>
+</body>
+</html>
